@@ -3,8 +3,12 @@ hyp: "claude-session"
 session: "285503a8-f5b2-4392-9417-76d12ae9d5f7"
 backend: "claude-code"
 started: "2026-10-21T08:18:12"
-updated: "2026-10-28T07:38:26"
+updated: "2026-10-28T07:40:00"
 title: "QM: MEAS: QBism: arXiv:1311.5253"
+cloud: "session_01A2Yjdzf9PkfDKDfi9ZFApg"
+away: true
+cloud_seen: 0
+cloud_upto: 14
 model: "claude-opus-5-5"
 tokens_in: 130647
 tokens_out: 11197

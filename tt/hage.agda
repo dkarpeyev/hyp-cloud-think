@@ -51,8 +51,19 @@ data Entailment : Type where
 
 data Derivation : Entailment -> Type where
 
-   I-intro: Derivation ((A::Γ) ⊢̇ B) -> Derivation (Γ ⊢̇ (A →̇ B))
-   E-elim: Derivation (Γ ⊢̇ (A →̇ B)) -> Derivation (Γ ⊢̇ B) -> Derivation (Γ ⊢̇ B)
+   hyp     : {Γ : Cxt} {A : Formula}   -> A isin Γ -> Derivation (Γ ⊢̇ A)
+   →-intro : {Γ : Cxt} {A B : Formula} -> Derivation ((Γ , A) ⊢̇ B) -> Derivation (Γ ⊢̇ (A →̇ B))
+   →-elim  : {Γ : Cxt} {A B : Formula} -> Derivation (Γ ⊢̇ (A →̇ B)) -> Derivation (Γ ⊢̇ A) -> Derivation (Γ ⊢̇ B)
+
+
+infixl 6 _+_
+infixl 7 _·_
+infix  4 _⩧_
+infixr 3 _⩑_
+infixr 2 _⩒_
+infixr 1 _→̇_
+infixl 0 _,_
+infix -1 _⊢̇_
 
 
 

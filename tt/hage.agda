@@ -40,10 +40,10 @@ data Ċxt : Type where
 
 
 -- A i̇sin Γ: the formula A occurs in Γ. A proof says where:
--- here = the newest hypothesis, there p = skip the newest and look further back (p).
+-- tail = the newest hypothesis, inside p = skip the newest and look further back (p).
 data _i̇sin_ : Ḟormula -> Ċxt -> Type where
-   here  : {Γ : Ċxt} {A : Ḟormula} -> A i̇sin (Γ , A)
-   there : {Γ : Ċxt} {A B : Ḟormula} -> A i̇sin Γ -> A i̇sin (Γ , B)
+   tail   : {Γ : Ċxt} {A : Ḟormula} -> A i̇sin (Γ , A)
+   inside : {Γ : Ċxt} {A B : Ḟormula} -> A i̇sin Γ -> A i̇sin (Γ , B)
 
 data Ėntailment : Type where
    _⊢̇_ : Ċxt -> Ḟormula -> Ėntailment            -- ctrl+. t   (or \|- \^.)
@@ -51,9 +51,9 @@ data Ėntailment : Type where
 
 data Ḋerivation : Ėntailment -> Type where
 
-   hyp     : {Γ : Ċxt} {A : Ḟormula}   -> A i̇sin Γ -> Ḋerivation (Γ ⊢̇ A)
-   →-intro : {Γ : Ċxt} {A B : Ḟormula} -> Ḋerivation ((Γ , A) ⊢̇ B) -> Ḋerivation (Γ ⊢̇ (A →̇ B))
-   →-elim  : {Γ : Ċxt} {A B : Ḟormula} -> Ḋerivation (Γ ⊢̇ (A →̇ B)) -> Ḋerivation (Γ ⊢̇ A) -> Ḋerivation (Γ ⊢̇ B)
+   hypothesis : {Γ : Ċxt} {A : Ḟormula}   -> A i̇sin Γ -> Ḋerivation (Γ ⊢̇ A)
+   →-intro    : {Γ : Ċxt} {A B : Ḟormula} -> Ḋerivation ((Γ , A) ⊢̇ B) -> Ḋerivation (Γ ⊢̇ (A →̇ B))
+   →-elim     : {Γ : Ċxt} {A B : Ḟormula} -> Ḋerivation (Γ ⊢̇ (A →̇ B)) -> Ḋerivation (Γ ⊢̇ A) -> Ḋerivation (Γ ⊢̇ B)
 
 
 infixl 6 _+_

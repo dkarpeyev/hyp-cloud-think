@@ -1,30 +1,52 @@
 {-# OPTIONS --no-import-sorts #-}
 module topos where
 
--- The topos of presheaves on the category  0 → 1,  computed by hand.
+-- The topos of functors from the category  0 → 1  to sets, computed by hand.
 --
--- A presheaf reverses arrows, so it is a set at 1, a set at 0, and a function from
--- the first to the second. We read 1 as "now" and 0 as "later": what is known now
--- is still known later. Nothing here is postulated, and no funext is used: equality
--- of maps is pointwise (_≗_).
+-- 0 is "now" and 1 is "later". An object is a set now, a set later, and a function
+-- from the first to the second: what is known now is still known later. (These are
+-- the presheaves on the opposite category, 1 → 0, as a presheaf reverses arrows.)
+-- Nothing here is postulated, and no funext is used: equality of maps is pointwise
+-- (_≗_). Only Agda's own built-in modules are imported, nothing of the stdlib.
 
 open import Agda.Primitive renaming (Set to Type)
-open import Data.Bool using (Bool; true; false)
-open import Data.Empty using (⊥)
-open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Unit using (⊤; tt)
-open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong)
-open import Relation.Nullary using (¬_)
+open import Agda.Builtin.Bool using (Bool; true; false)
+open import Agda.Builtin.Equality using (_≡_; refl)
+open import Agda.Builtin.Sigma using (Σ; _,_; fst; snd)
+open import Agda.Builtin.Unit using (⊤; tt)
 
 
 ------------------------------------------------------------------------
--- 1. The category: presheaves and natural maps
+-- 0. What the stdlib would have given
+
+infixr 2 _×_
+_×_ : Type -> Type -> Type
+A × B = Σ A (λ _ -> B)
+
+data ⊥ : Type where
+
+infix 3 ¬_
+¬_ : Type -> Type
+¬ A = A -> ⊥
+
+sym : {A : Type} {x y : A} -> x ≡ y -> y ≡ x
+sym refl = refl
+
+trans : {A : Type} {x y z : A} -> x ≡ y -> y ≡ z -> x ≡ z
+trans refl q = q
+
+cong : {A B : Type} (f : A -> B) {x y : A} -> x ≡ y -> f x ≡ f y
+cong f refl = refl
+
+
+------------------------------------------------------------------------
+-- 1. The category: functors 0 → 1 to sets, and natural maps
 
 record Ṗsh : Type₁ where
    field
       now   : Type
       later : Type
-      res   : now -> later                  -- restriction along 0 → 1
+      res   : now -> later                  -- along the arrow 0 → 1
 open Ṗsh
 
 record Ṁap (X Y : Ṗsh) : Type where
@@ -55,6 +77,9 @@ atNow ! _ = tt
 atLater ! _ = tt
 nat ! _ = refl
 
+!-unique : {X : Ṗsh} (f : Ṁap X 𝟙) -> f ≗ !  -- any map to 𝟙 is !
+!-unique f = (λ _ -> refl) , (λ _ -> refl)
+
 infixr 5 _⊗_
 _⊗_ : Ṗsh -> Ṗsh -> Ṗsh                     -- binary product
 now   (X ⊗ Y) = now X × now Y
@@ -65,13 +90,13 @@ res   (X ⊗ Y) (x , y) = res X x , res Y y
 ------------------------------------------------------------------------
 -- 2. Truth values: two later, three now
 --
--- Ω at an object is its set of sieves. On 0: empty or full. On 1: empty,
--- just the arrow 0 → 1, or full.
+-- A truth value at a stage is a set of stages from there on, closed under going
+-- later (a sieve). At 1: { } or { 1 }. At 0: { }, { 1 } or { 0 , 1 }.
 
 data Ṫruth : Type where
-   no   : Ṫruth                             -- the empty sieve: never true
-   soon : Ṫruth                             -- { 0 → 1 }: not true now, true later
-   yes  : Ṫruth                             -- the full sieve: true now, hence later
+   no   : Ṫruth                             -- { }: never true
+   soon : Ṫruth                             -- { 1 }: not true now, true later
+   yes  : Ṫruth                             -- { 0 , 1 }: true now, hence later
 
 Ω : Ṗsh
 now   Ω = Ṫruth
@@ -99,15 +124,15 @@ record Ṡub (X : Ṗsh) : Type where
       stable  : (x : now X) -> inNow x ≡ true -> inLater (res X x) ≡ true
 open Ṡub
 
--- The subobject as a presheaf of its own, with its inclusion.
+-- The subobject as an object of its own, with its inclusion.
 ⟪_⟫ : {X : Ṗsh} -> Ṡub X -> Ṗsh
 now   (⟪_⟫ {X} S) = Σ (now X) (λ x -> inNow S x ≡ true)
 later (⟪_⟫ {X} S) = Σ (later X) (λ x -> inLater S x ≡ true)
 res   (⟪_⟫ {X} S) (x , p) = res X x , stable S x p
 
 incl : {X : Ṗsh} (S : Ṡub X) -> Ṁap ⟪ S ⟫ X
-atNow   (incl S) = proj₁
-atLater (incl S) = proj₁
+atNow   (incl S) = fst
+atLater (incl S) = fst
 nat     (incl S) _ = refl
 
 -- The truth value now, from membership now and membership later.
@@ -164,7 +189,7 @@ comprehend-χ {X} S = (λ x -> isYes-sieve (inNow S x) (inLater S (res X x))) , 
 
 -- The square is a pullback. It commutes:
 square : {X : Ṗsh} (S : Ṡub X) -> χ S ∘ incl S ≗ True ∘ !
-square {X} S = (λ { (x , p) -> cong (λ a -> sieve a (inLater S (res X x))) p }) , proj₂
+square {X} S = (λ { (x , p) -> cong (λ a -> sieve a (inLater S (res X x))) p }) , snd
 
 -- a map h into X on which χ S is true factors through S:
 sieve-yes : (a b : Bool) -> sieve a b ≡ yes -> a ≡ true

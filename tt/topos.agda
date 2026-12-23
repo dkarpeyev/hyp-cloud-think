@@ -1,11 +1,11 @@
 {-# OPTIONS --no-import-sorts #-}
 module topos where
 
--- The topos of functors from the category  0 → 1  to sets, computed by hand.
+-- The topos of presheaves on the category  1 → 0,  computed by hand.
 --
--- 0 is "now" and 1 is "later". An object is a set now, a set later, and a function
--- from the first to the second: what is known now is still known later. (These are
--- the presheaves on the opposite category, 1 → 0, as a presheaf reverses arrows.)
+-- 0 is "now" and 1 is "later". The only arrow but the identities, 1 → 0, looks back:
+-- later recalls now. A presheaf reverses arrows, so it is a set at 0, a set at 1, and
+-- a function from the first to the second: what is known now is still known later.
 -- Nothing here is postulated, and no funext is used: equality of maps is pointwise
 -- (_≗_). Only Agda's own built-in modules are imported, nothing of the stdlib.
 
@@ -40,13 +40,13 @@ cong f refl = refl
 
 
 ------------------------------------------------------------------------
--- 1. The category: functors 0 → 1 to sets, and natural maps
+-- 1. The category: presheaves on 1 → 0, and natural maps
 
 record Ṗsh : Type₁ where
    field
       now   : Type
       later : Type
-      res   : now -> later                  -- along the arrow 0 → 1
+      res   : now -> later                  -- restriction along 1 → 0
 open Ṗsh
 
 record Ṁap (X Y : Ṗsh) : Type where
@@ -90,13 +90,14 @@ res   (X ⊗ Y) (x , y) = res X x , res Y y
 ------------------------------------------------------------------------
 -- 2. Truth values: two later, three now
 --
--- A truth value at a stage is a set of stages from there on, closed under going
--- later (a sieve). At 1: { } or { 1 }. At 0: { }, { 1 } or { 0 , 1 }.
+-- Ω at a stage is its set of sieves: sets of arrows into it, closed under
+-- precomposition. Into 1 there is only id₁, so: { } or { id₁ }. Into 0 there are
+-- id₀ and 1 → 0, so: { }, { 1 → 0 } or { id₀ , 1 → 0 }.
 
 data Ṫruth : Type where
-   no   : Ṫruth                             -- { }: never true
-   soon : Ṫruth                             -- { 1 }: not true now, true later
-   yes  : Ṫruth                             -- { 0 , 1 }: true now, hence later
+   no   : Ṫruth                             -- the empty sieve: never true
+   soon : Ṫruth                             -- { 1 → 0 }: not true now, true later
+   yes  : Ṫruth                             -- the full sieve: true now, hence later
 
 Ω : Ṗsh
 now   Ω = Ṫruth
@@ -124,7 +125,7 @@ record Ṡub (X : Ṗsh) : Type where
       stable  : (x : now X) -> inNow x ≡ true -> inLater (res X x) ≡ true
 open Ṡub
 
--- The subobject as an object of its own, with its inclusion.
+-- The subobject as a presheaf of its own, with its inclusion.
 ⟪_⟫ : {X : Ṗsh} -> Ṡub X -> Ṗsh
 now   (⟪_⟫ {X} S) = Σ (now X) (λ x -> inNow S x ≡ true)
 later (⟪_⟫ {X} S) = Σ (later X) (λ x -> inLater S x ≡ true)

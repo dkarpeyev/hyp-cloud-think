@@ -6,54 +6,54 @@ open import Agda.Primitive renaming (Set to Type)
 open import Data.Nat using (ℕ)
 
 
-data Var : Type where
-   var : ℕ -> Var
+data V̇ar : Type where
+   var : ℕ -> V̇ar
 
 
-varidx : Var -> ℕ
+varidx : V̇ar -> ℕ
 varidx (var n) = n
 
 
-data Term : Type where
-   zero : Term
-   var :  Var -> Term
-   succ : Term -> Term
-   _+_ : Term -> Term -> Term
-   _·_ : Term -> Term -> Term
+data Ṫerm : Type where
+   zero : Ṫerm
+   var :  V̇ar -> Ṫerm
+   succ : Ṫerm -> Ṫerm
+   _+_ : Ṫerm -> Ṫerm -> Ṫerm
+   _·_ : Ṫerm -> Ṫerm -> Ṫerm
 
 
-data Formula : Type where
-   _⩧_ : Term -> Term -> Formula            -- ctrl+. e
-   ⊥̇ : Formula                              -- ctrl+. f   (or \bot \^.)
-   _→̇_ : Formula -> Formula -> Formula      -- ctrl+. i   (or \to \^.)
-   _⩑_ : Formula -> Formula -> Formula      -- ctrl+. a
-   _⩒_ : Formula -> Formula -> Formula      -- ctrl+. o
-   Π̇ : Formula -> Formula                   -- ctrl+. p   (or \Pi \^.)
-   Σ̇ : Formula -> Formula                   -- ctrl+. s   (or \Sigma \^.)
+data Ḟormula : Type where
+   _⩧_ : Ṫerm -> Ṫerm -> Ḟormula            -- ctrl+. e
+   ⊥̇ : Ḟormula                              -- ctrl+. f   (or \bot \^.)
+   _→̇_ : Ḟormula -> Ḟormula -> Ḟormula      -- ctrl+. i   (or \to \^.)
+   _⩑_ : Ḟormula -> Ḟormula -> Ḟormula      -- ctrl+. a
+   _⩒_ : Ḟormula -> Ḟormula -> Ḟormula      -- ctrl+. o
+   Π̇ : Ḟormula -> Ḟormula                   -- ctrl+. p   (or \Pi \^.)
+   Σ̇ : Ḟormula -> Ḟormula                   -- ctrl+. s   (or \Sigma \^.)
 
 
 -- Contexts: the hypotheses of an entailment. The newest formula is on the right,
 -- so Γ , A is Γ with A added, as in the textbook rule  Γ, A ⊢ B / Γ ⊢ A → B.
-data Cxt : Type where
-   ∅ : Cxt                                  -- empty context rendered as \emptyset
-   _,_ : Cxt -> Formula -> Cxt
+data Ċxt : Type where
+   ∅ : Ċxt                                  -- empty context rendered as \emptyset
+   _,_ : Ċxt -> Ḟormula -> Ċxt
 
 
--- A isin Γ: the formula A occurs in Γ. A proof says where:
+-- A i̇sin Γ: the formula A occurs in Γ. A proof says where:
 -- here = the newest hypothesis, there p = skip the newest and look further back (p).
-data _isin_ : Formula -> Cxt -> Type where
-   here  : {Γ : Cxt} {A : Formula} -> A isin (Γ , A)
-   there : {Γ : Cxt} {A B : Formula} -> A isin Γ -> A isin (Γ , B)
+data _i̇sin_ : Ḟormula -> Ċxt -> Type where
+   here  : {Γ : Ċxt} {A : Ḟormula} -> A i̇sin (Γ , A)
+   there : {Γ : Ċxt} {A B : Ḟormula} -> A i̇sin Γ -> A i̇sin (Γ , B)
 
-data Entailment : Type where
-   _⊢̇_ : Cxt -> Formula -> Entailment            -- ctrl+. t   (or \|- \^.)
+data Ėntailment : Type where
+   _⊢̇_ : Ċxt -> Ḟormula -> Ėntailment            -- ctrl+. t   (or \|- \^.)
 
 
-data Derivation : Entailment -> Type where
+data Ḋerivation : Ėntailment -> Type where
 
-   hyp     : {Γ : Cxt} {A : Formula}   -> A isin Γ -> Derivation (Γ ⊢̇ A)
-   →-intro : {Γ : Cxt} {A B : Formula} -> Derivation ((Γ , A) ⊢̇ B) -> Derivation (Γ ⊢̇ (A →̇ B))
-   →-elim  : {Γ : Cxt} {A B : Formula} -> Derivation (Γ ⊢̇ (A →̇ B)) -> Derivation (Γ ⊢̇ A) -> Derivation (Γ ⊢̇ B)
+   hyp     : {Γ : Ċxt} {A : Ḟormula}   -> A i̇sin Γ -> Ḋerivation (Γ ⊢̇ A)
+   →-intro : {Γ : Ċxt} {A B : Ḟormula} -> Ḋerivation ((Γ , A) ⊢̇ B) -> Ḋerivation (Γ ⊢̇ (A →̇ B))
+   →-elim  : {Γ : Ċxt} {A B : Ḟormula} -> Ḋerivation (Γ ⊢̇ (A →̇ B)) -> Ḋerivation (Γ ⊢̇ A) -> Ḋerivation (Γ ⊢̇ B)
 
 
 infixl 6 _+_

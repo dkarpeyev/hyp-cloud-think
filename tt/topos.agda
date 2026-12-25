@@ -1,4 +1,4 @@
-{-# OPTIONS --no-import-sorts #-}
+{-# OPTIONS --no-import-sorts --without-K #-}
 module topos where
 
 -- The topos of presheaves on the category  1 → 0,  computed by hand.
@@ -29,14 +29,48 @@ infix 3 ¬_
 ¬_ : Type -> Type
 ¬ A = A -> ⊥
 
+-- J, the elim rule of _≡_: to prove C y p for every y and p : x ≡ y, prove C x refl.
+J : {A : Type} {x : A} (C : (y : A) -> x ≡ y -> Type)
+  -> C x refl -> {y : A} (p : x ≡ y) -> C y p
+J C c refl = c
+
+-- J for a family that ignores the proof p.
+transport : {A : Type} (P : A -> Type) {x y : A} -> x ≡ y -> P x -> P y
+transport P p u = J (λ y _ -> P y) u p
+
 sym : {A : Type} {x y : A} -> x ≡ y -> y ≡ x
-sym refl = refl
+sym {x = x} p = transport (λ y -> y ≡ x) p refl
 
 trans : {A : Type} {x y z : A} -> x ≡ y -> y ≡ z -> x ≡ z
-trans refl q = q
+trans {x = x} p q = transport (λ y -> x ≡ y) q p
 
 cong : {A B : Type} (f : A -> B) {x y : A} -> x ≡ y -> f x ≡ f y
-cong f refl = refl
+cong f {x} p = transport (λ y -> f x ≡ f y) p refl
+
+-- Any two proofs of an equality in Bool are equal. Matching both on refl would need
+-- axiom K; this is Hedberg's argument, from J. As equality in Bool is decidable, every
+-- proof can be replaced by a chosen one (norm), and yet is equal to its replacement.
+norm : (a b : Bool) -> a ≡ b -> a ≡ b
+norm true  true  _ = refl
+norm false false _ = refl
+norm true  false p = p                      -- no such p
+norm false true  p = p                      -- no such p
+
+norm-const : (a b : Bool) (p q : a ≡ b) -> norm a b p ≡ norm a b q
+norm-const true  true  _ _ = refl
+norm-const false false _ _ = refl
+norm-const true  false ()
+norm-const false true  ()
+
+norm-refl : (a : Bool) -> norm a a refl ≡ refl
+norm-refl true  = refl
+norm-refl false = refl
+
+norm-id : {a b : Bool} (p : a ≡ b) -> norm a b p ≡ p
+norm-id {a} = J (λ b p -> norm a b p ≡ p) (norm-refl a)
+
+uip : {a b : Bool} (p q : a ≡ b) -> p ≡ q
+uip {a} {b} p q = trans (sym (norm-id p)) (trans (norm-const a b p q) (norm-id q))
 
 
 ------------------------------------------------------------------------
@@ -201,9 +235,6 @@ sieve-yes false false ()
 pair-≡ : {A : Type} {f : A -> Bool} {x y : A} {p : f x ≡ true} {q : f y ≡ true}
        -> x ≡ y -> _≡_ {A = Σ A (λ a -> f a ≡ true)} (x , p) (y , q)
 pair-≡ {p = p} {q} refl = cong (_ ,_) (uip p q)
-   where
-   uip : {a b : Bool} (p q : a ≡ b) -> p ≡ q
-   uip refl refl = refl
 
 factor : {X Z : Ṗsh} (S : Ṡub X) (h : Ṁap Z X) -> χ S ∘ h ≗ True ∘ ! -> Ṁap Z ⟪ S ⟫
 atNow   (factor S h (n , l)) z = atNow h z , sieve-yes _ _ (n z)

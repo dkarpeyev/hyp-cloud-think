@@ -21,3 +21,11 @@ again with `--file <the last file the first message named>` before `--rename`. C
 alone -- and push your branch, then say in a line that it is renamed, in hyp too once hyp takes the conversation
 back. The app's own rename button does not reach hyp: this does.
 <!-- hyp: end -->
+
+## When hyp hands over turns said elsewhere
+
+If a message begins "[hyp]" and hands over turns of this conversation that were said in hyp, repost those turns in
+your reply, in order, so that their LaTeX renders: the app shows the user's own messages as raw text. Keep the
+wording unchanged, mark who said each turn, leave out tool-call markers, and lay out as tables any tables that were
+flattened by quoting. The user asked for this, so do it even where the message says to reply only "Ready"; then wait
+for the user's next message.
